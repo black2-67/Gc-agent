@@ -6,6 +6,7 @@ const pino = require('pino');
 const config = require('./config');
 const { handleAgent } = require('./lib/agent');
 const { handleCommand } = require('./lib/commands');
+const { moderate, onParticipants, startTimers } = require('./lib/features');
 
 let sock, status = 'starting', ready = false, lastPair = 0;
 
@@ -55,6 +56,10 @@ async function startBot() {
     }
   });
 
+  current.ev.on('group-participants.update', ev => {
+    onParticipants(current, ev).catch(e => console.error('Welcome error:', e.message));
+  });
+
   current.ev.on('messages.upsert', async ({ messages, type }) => {
     if (type !== 'notify') return;
     for (const msg of messages) {
@@ -66,6 +71,8 @@ async function startBot() {
         const part = content?.extendedTextMessage || content?.imageMessage || content?.videoMessage;
         const text = (content?.conversation || part?.text || part?.caption || '').trim();
         if (!text) continue;
+        // moderation + quiz answers first (not for commands)
+        if (!text.startsWith('/') && await moderate(current, msg, text).catch(() => false)) continue;
         // not awaited, so one slow AI reply does not block other groups
         const job = text.startsWith('/') ? handleCommand(current, msg, text) : handleAgent(current, msg, text, part?.contextInfo);
         job.catch(e => console.error('Message error:', e.message));
@@ -110,3 +117,4 @@ app.listen(config.port, '0.0.0.0', () => console.log('Web server on port', confi
 if (!config.apiKey) console.warn('WARNING: AI_API_KEY is missing. Agent replies are OFF.');
 if (!config.pairKey) console.warn('WARNING: PAIR_KEY is empty. Anyone with your URL can pair an unpaired bot.');
 boot();
+startTimers(() => sock);
