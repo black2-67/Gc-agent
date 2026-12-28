@@ -6,6 +6,8 @@ const dataDir = path.resolve(env('DATA_DIR', 'data'));
 
 module.exports = {
   apiKey: env('AI_API_KEY', ''),
+  // Extra keys for fallback: AI_API_KEYS=key1,key2,key3 (same provider)
+  apiKeys: [env('AI_API_KEY', ''), ...env('AI_API_KEYS', '').split(',').map(k => k.trim())].filter(Boolean),
   model: env('AI_MODEL', 'openrouter/free'),
   baseUrl: env('AI_BASE_URL', 'https://openrouter.ai/api/v1').replace(/\/+$/, ''),
   owners: env('OWNER_NUMBERS', '923288943410,923047309910').split(',').map(n => n.replace(/\D/g, '')),
