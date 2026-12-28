@@ -8,6 +8,10 @@ module.exports = {
   apiKey: env('AI_API_KEY', ''),
   // Extra keys for fallback: AI_API_KEYS=key1,key2,key3 (same provider)
   apiKeys: [env('AI_API_KEY', ''), ...env('AI_API_KEYS', '').split(',').map(k => k.trim())].filter(Boolean),
+  // Second provider (e.g. Groq) tried after the first provider's keys
+  apiKey2: env('AI_API_KEY_2', ''),
+  baseUrl2: env('AI_BASE_URL_2', 'https://api.groq.com/openai/v1').replace(/\/+$/, ''),
+  model2: env('AI_MODEL_2', 'llama-3.3-70b-versatile'),
   model: env('AI_MODEL', 'openrouter/free'),
   baseUrl: env('AI_BASE_URL', 'https://openrouter.ai/api/v1').replace(/\/+$/, ''),
   owners: env('OWNER_NUMBERS', '923288943410,923047309910').split(',').map(n => n.replace(/\D/g, '')),
