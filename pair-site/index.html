@@ -1,0 +1,71 @@
+<!doctype html>
+<!-- AXO GC Agent | Made by THE-BOOGYMAN - SPONS BY DSP-AZHAN -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AXO GC Agent</title>
+<style>
+  :root { color-scheme: dark; --bg:#17102b; --panel:#241a42; --ink:#f3efff; --soft:#b3a6d9; --acc:#ffc247; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.5 system-ui, sans-serif; }
+  main { max-width:420px; margin:auto; padding:40px 20px; }
+  h1 { font-size:2rem; line-height:1.15; margin:0; }
+  p { color:var(--soft); }
+  input, button { width:100%; padding:14px; border-radius:10px; font-size:1.05rem; margin-top:10px; }
+  input { background:var(--panel); color:var(--ink); border:1px solid #574a85; }
+  button { background:var(--acc); color:#17102b; border:0; font-weight:700; }
+  #box { margin-top:24px; text-align:center; }
+  #code { font:700 clamp(2rem,11vw,2.8rem) ui-monospace, monospace; background:var(--panel); border:2px dashed var(--acc); border-radius:14px; padding:18px 4px; }
+  footer { margin-top:48px; color:var(--soft); font-size:.85rem; }
+</style>
+</head>
+<body>
+<main>
+  <h1>AXO GC Agent is running</h1>
+  <p id="status">Checking connection…</p>
+  <div id="pair">
+    <input id="number" type="tel" placeholder="923001234567" aria-label="Phone number with country code">
+    <button id="get">Get pairing code</button>
+    <p id="msg" role="status"></p>
+    <div id="box" hidden>
+      <div id="code"></div>
+      <button id="copy">Copy code</button>
+      <p>WhatsApp → Linked devices → Link a device → Link with phone number instead</p>
+    </div>
+  </div>
+  <footer>Made by THE-BOOGYMAN, sponsored by DSP-AZHAN</footer>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const key = new URLSearchParams(location.search).get('key') || '';
+let code = '';
+async function poll() {
+  try {
+    const { status } = await (await fetch('/api/status')).json();
+    const live = status === 'connected';
+    $('status').textContent = live ? 'Bot is live ✅' : 'Status: ' + status;
+    $('pair').hidden = live;
+  } catch { $('status').textContent = 'Server not reachable'; }
+}
+$('get').onclick = async () => {
+  $('get').disabled = true;
+  $('msg').textContent = 'Getting code…';
+  $('box').hidden = true;
+  try {
+    const res = await fetch('/api/pair', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ number: $('number').value, key }) });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error);
+    code = data.code;
+    $('code').textContent = code.slice(0, 4) + '-' + code.slice(4);
+    $('box').hidden = false;
+    $('copy').textContent = 'Copy code';
+    $('msg').textContent = 'Enter this code in WhatsApp now. It expires quickly.';
+  } catch (e) { $('msg').textContent = e.message; }
+  $('get').disabled = false;
+};
+$('copy').onclick = () => navigator.clipboard.writeText(code).then(() => $('copy').textContent = 'Copied');
+poll(); setInterval(poll, 4000);
+</script>
+</body>
+</html>
