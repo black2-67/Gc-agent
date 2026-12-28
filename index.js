@@ -27,6 +27,7 @@ async function startBot() {
     getMessage: async key => sent.get(key.id),
   });
   const current = sock;
+  current.downloadMedia = baileys.downloadMediaMessage;
   const send = current.sendMessage.bind(current);
   current.sendMessage = async (...args) => {
     const m = await send(...args);
